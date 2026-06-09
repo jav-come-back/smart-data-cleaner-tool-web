@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Serverless Smart Data Cleaning Tool</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Kantumruy+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --success-hover: #059669;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #334155;
+            --border: #e2e8f0;
+        }
+
+        body { 
+            font-family: 'Inter', 'Kantumruy Pro', sans-serif; 
+            line-height: 1.6; 
+            color: var(--text); 
+            max-width: 650px; 
+            margin: 40px auto; 
+            padding: 20px; 
+            background-color: var(--bg); 
+        }
+
+        .container { 
+            background: var(--card); 
+            padding: 35px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        /* ផ្នែកប៊ូតុងប្ដូរភាសា */
+        .lang-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+        .lang-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 14px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 20px;
+            margin-left: 8px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        header { 
+            text-align: center; 
+            background: var(--primary); 
+            color: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+        }
+        header h1 { margin: 0; font-size: 1.6em; font-weight: 700; letter-spacing: -0.02em; }
+
+        .file-input-wrapper { margin-bottom: 30px; text-align: center; }
+        input[type="file"] { display: none; }
+        
+        .custom-file-upload { 
+            display: inline-block; 
+            padding: 12px 28px; 
+            background: var(--accent); 
+            color: white; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: background 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+        }
+        .custom-file-upload:hover { background: var(--accent-hover); }
+        
+        #file-status { margin-top: 12px; font-size: 0.9em; color: #64748b; font-weight: 500; }
+
+        .options-group { 
+            background: #ffffff; 
+            border: 1px solid var(--border); 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+        }
+        .options-group h3 { margin-top: 0; color: var(--primary); font-size: 1.1em; font-weight: 700; margin-bottom: 18px; }
+        
+        .option-item { margin-bottom: 15px; display: flex; align-items: center; }
+        .option-item input { margin-right: 12px; width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent); }
+        .option-item label { cursor: pointer; font-size: 0.95em; font-weight: 500; color: #475569; }
+
+        .btn-execute { 
+            display: block; 
+            width: 100%; 
+            padding: 16px; 
+            background: var(--success); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 1.05em; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+            font-family: inherit;
+        }
+        .btn-execute:hover { background: var(--success-hover); transform: translateY(-1px); }
+        .btn-execute:active { transform: translateY(0); }
+
+        /* ការលាក់បង្ហាញភាសា */
+        .kh { display: none; } /* លាក់អក្សរខ្មែរជាមុនសិន */
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="lang-container">
+        <button id="btn-en" class="lang-btn active" onclick="switchLanguage('en')">🇬🇧 EN</button>
+        <button id="btn-kh" class="lang-btn" onclick="switchLanguage('kh')">🇰🇭 KH</button>
+    </div>
+
+    <header>
+        <h1 class="en">⚡ Smart Data Cleaning Tool</h1>
+        <h1 class="kh">⚡ ឧបករណ៍សម្អាតទិន្នន័យវៃឆ្លាត</h1>
+    </header>
+
+    <div class="file-input-wrapper">
+        <label class="custom-file-upload">
+            <input type="file" id="upload-file" accept=".xlsx, .xls, .csv">
+            <span class="en">📁 Choose Excel / CSV File</span>
+            <span class="kh">📁 ជ្រើសរើសហ្វាយ Excel / CSV</span>
+        </label>
+        <div id="file-status" class="en">No file chosen yet</div>
+        <div id="file-status-kh" class="kh" style="color: #64748b; font-size: 0.9em; margin-top: 12px; font-weight: 500;">មិនទាន់មានហ្វាយត្រូវបានជ្រើសរើសទេ</div>
+    </div>
+
+    <div class="options-group">
+        <h3 class="en">Select Cleaning Configurations</h3>
+        <h3 class="kh">កំណត់រចនាសម្ព័ន្ធនៃការសម្អាត</h3>
+        
+        <div class="option-item">
+            <input type="checkbox" id="opt-currency" checked>
+            <label for="opt-currency" class="en">Scrub currency formatting (Remove $ symbols)</label>
+            <label for="opt-currency" class="kh">លុបសញ្ញារញ៉េរញ៉ៃចេញពីតម្លៃលុយ (លុបសញ្ញា $)</label>
+        </div>
+        
+        <div class="option-item">
+            <input type="checkbox" id="opt-missing" checked>
+            <label for="opt-missing" class="en">Resolve missing values (Empty cell ➡️ 'N/A' or 0)</label>
+            <label for="opt-missing" class="kh">បំពេញក្រឡាទទេអូតូ (ក្រឡាទទេ ➡️ ថែម 'N/A' ឬ 0)</label>
+        </div>
+        
+        <div class="option-item">
+            <input type="checkbox" id="opt-strip" checked>
+            <label for="opt-strip" class="en">Trim irregular whitespace (Fix left-right padding spaces)</label>
+            <label for="opt-strip" class="kh">កាត់សម្អាតចន្លោះទំនេរលំអៀង (Trim Spaces ឆ្វេង-ស្ដាំ)</label>
+        </div>
+    </div>
+
+    <button class="btn-execute" onclick="processData()">
+        <span class="en">⚡ Run Pipeline & Export Clean Data</span>
+        <span class="kh">⚡ ចាប់ផ្ដើមសម្អាត និងទាញចេញជាហ្វាយស្អាត</span>
+    </button>
+</div>
+
+<script>
+    let rawData = null;
+    let fileName = "";
+    let currentLang = "en";
+
+    // មុខងារដូរភាសា (Language Switch Engine)
+    function switchLanguage(lang) {
+        currentLang = lang;
+        const enElements = document.querySelectorAll('.en');
+        const khElements = document.querySelectorAll('.kh');
+        
+        if (lang === 'kh') {
+            enElements.forEach(el => el.style.display = 'none');
+            khElements.forEach(el => el.style.display = 'block');
+            document.getElementById('btn-kh').classList.add('active');
+            document.getElementById('btn-en').classList.remove('active');
+        } else {
+            enElements.forEach(el => el.style.display = 'block');
+            khElements.forEach(el => el.style.display = 'none');
+            document.getElementById('btn-en').classList.add('active');
+            document.getElementById('btn-kh').classList.remove('active');
+        }
+        // រក្សាស្ថានភាពឈ្មោះហ្វាយពេលដូរភាសា
+        updateFileStatusText();
+    }
+
+    function updateFileStatusText() {
+        const statusEn = document.getElementById('file-status');
+        const statusKh = document.getElementById('file-status-kh');
+        if (fileName) {
+            statusEn.innerText = "Selected File: " + fileName;
+            statusKh.innerText = "បានជ្រើសរើស៖ " + fileName;
+        }
+    }
+
+    // ចាប់ស្ដាប់ព្រឹត្តិការណ៍ពេលអ្នកប្រើបោះហ្វាយចូល
+    document.getElementById('upload-file').addEventListener('change', function(e) {
+        let file = e.target.files[0];
+        if (!file) return;
+        
+        fileName = file.name;
+        updateFileStatusText();
+
+        let reader = new FileReader();
+        reader.onload = function(evt) {
+            let data = new Uint8Array(evt.target.result);
+            let workbook = XLSX.read(data, {type: 'array'});
+            let firstSheetName = workbook.SheetNames[0];
+            let worksheet = workbook.Sheets[firstSheetName];
+            rawData = XLSX.utils.sheet_to_json(worksheet, {defval: ""});
+        };
+        reader.readAsArrayBuffer(file);
+    });
+
+    // មុខងារស្នូលសម្រាប់សម្អាតដាតា (Core Cleaning Engine)
+    function processData() {
+        if (!rawData) {
+            if (currentLang === 'kh') alert("សូមជ្រើសរើសហ្វាយទិន្នន័យជាមុនសិនបាទ!");
+            else alert("Please select a valid data file first!");
+            return;
+        }
+
+        let cleanData = rawData.map(row => {
+            let newRow = { ...row };
+            for (let key in newRow) {
+                let value = newRow[key];
+
+                // ១. លុបសញ្ញា $
+                if (document.getElementById('opt-currency').checked && typeof value === 'string') {
+                    if (value.includes('$')) {
+                        value = value.replace(/\$/g, '');
+                        if (!isNaN(value) && value.trim() !== "") value = parseFloat(value);
+                    }
+                }
+
+                // ២. Trim Spaces
+                if (document.getElementById('opt-strip').checked && typeof value === 'string') {
+                    value = value.trim();
+                }
+
+                // ៣. បំពេញក្រឡាទទេ
+                if (document.getElementById('opt-missing').checked) {
+                    if (value === "" || value === null || value === undefined) {
+                        value = "N/A"; 
+                    }
+                }
+
+                newRow[key] = value;
+            }
+            return newRow;
+        });
+
+        // ទាញចេញជាហ្វាយ Excel ថ្មី
+        let newWorksheet = XLSX.utils.json_to_sheet(cleanData);
+        let newWorkbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(newWorkbook, newWorksheet, "Cleaned_Data");
+
+        XLSX.writeFile(newWorkbook, "cleaned_" + fileName);
+        
+        if (currentLang === 'kh') {
+            alert("🎉 ជោគជ័យ! ប្រព័ន្ធបានសម្អាត និងទាញយកហ្វាយ 'cleaned_" + fileName + "' រួចរាល់!");
+        } else {
+            alert("🎉 Success! 'cleaned_" + fileName + "' has been processed and downloaded successfully!");
+        }
+    }
+</script>
+
+</body>
+</html>
